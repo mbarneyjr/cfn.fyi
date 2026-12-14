@@ -72,6 +72,19 @@ describe('synchronizeArchive', () => {
     assert.ok(row?.updated_at);
   });
 
+  it('sets the published date of a version that was unavailable when first listed', async (t) => {
+    const { db, archive } = await setup(t);
+    t.mock.method(globalThis, 'fetch', source({ '1.0.0': undefined }));
+    await synchronizeArchive({ archive });
+    assert.equal((await db.find(versions, '1.0.0'))?.published_at, null);
+    t.mock.method(globalThis, 'fetch', source({ '1.0.0': object('1.0.0', '"a"') }));
+    const result = await synchronizeArchive({ archive });
+    assert.deepEqual(result.archived, ['1.0.0']);
+    const row = await db.find(versions, '1.0.0');
+    assert.equal(row?.status, 'pending');
+    assert.equal(new Date(row?.published_at as string | Date).toISOString(), '2026-10-29T20:05:06.000Z');
+  });
+
   it('updates the ETag without archiving when the content is the same', async (t) => {
     const { db, archive } = await setup(t);
     t.mock.method(globalThis, 'fetch', source({ '1.0.0': object('1.0.0', '"a"') }));

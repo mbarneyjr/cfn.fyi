@@ -51,17 +51,24 @@ async function archiveVersion(
     return { outcome: 'unchanged', status: existing.status };
   }
   await archive.write(version, gzipSync(json));
+  const modified = response.headers.get('last-modified');
+  const published_at = modified ? new Date(modified).toISOString() : null;
   if (existing) {
     const status = existing.status === 'ready' ? 'ready' : 'pending';
-    await VersionsTable.update(version, { status, source_etag, sha256, updated_at: now });
+    await VersionsTable.update(version, {
+      status,
+      source_etag,
+      sha256,
+      published_at: existing.published_at ?? published_at,
+      updated_at: now,
+    });
     return { outcome: 'archived', status };
   }
-  const modified = response.headers.get('last-modified');
   await VersionsTable.create({
     version,
     ordinal: ordinal(version),
     status: 'pending',
-    published_at: modified ? new Date(modified).toISOString() : null,
+    published_at,
     first_seen_at: now,
     source_etag,
     sha256,
