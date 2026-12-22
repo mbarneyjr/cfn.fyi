@@ -239,11 +239,61 @@ Resources:
         - DomainName: !Ref DomainName
           HostedZoneId: !Ref HostedZoneId
 
+  SiteWebACL:
+    Type: AWS::WAFv2::WebACL
+    Condition: IsProduction
+    Properties:
+      Name: !Sub ${ApplicationName}-${EnvironmentName}-site
+      Scope: CLOUDFRONT
+      DefaultAction:
+        Allow: {}
+      CaptchaConfig:
+        ImmunityTimeProperty:
+          ImmunityTime: 3600
+      VisibilityConfig:
+        CloudWatchMetricsEnabled: true
+        MetricName: !Sub ${ApplicationName}-${EnvironmentName}-site
+        SampledRequestsEnabled: true
+      Rules:
+        - Name: vultr-email-subscription
+          Priority: 0
+          Action:
+            Captcha: {}
+          VisibilityConfig:
+            CloudWatchMetricsEnabled: true
+            MetricName: vultr-email-subscription
+            SampledRequestsEnabled: true
+          Statement:
+            AndStatement:
+              Statements:
+                - AsnMatchStatement:
+                    AsnList:
+                      - 20473
+                - OrStatement:
+                    Statements:
+                      - ByteMatchStatement:
+                          FieldToMatch:
+                            UriPath: {}
+                          PositionalConstraint: EXACTLY
+                          SearchString: /notify
+                          TextTransformations:
+                            - Priority: 0
+                              Type: NONE
+                      - ByteMatchStatement:
+                          FieldToMatch:
+                            UriPath: {}
+                          PositionalConstraint: EXACTLY
+                          SearchString: /email/subscribe
+                          TextTransformations:
+                            - Priority: 0
+                              Type: NONE
+
   SiteDistribution:
     Type: AWS::CloudFront::Distribution
     Properties:
       DistributionConfig:
         Enabled: true
+        WebACLId: !If [IsProduction, !GetAtt SiteWebACL.Arn, !Ref AWS::NoValue]
         Comment: !Sub ${ApplicationName}-${EnvironmentName}-${DomainName}
         HttpVersion: http2
         Aliases:
