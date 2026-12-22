@@ -288,6 +288,29 @@ Resources:
                             - Priority: 0
                               Type: NONE
 
+  SiteWebACLLogGroup:
+    Type: AWS::Logs::LogGroup
+    Condition: IsProduction
+    UpdateReplacePolicy: Delete
+    DeletionPolicy: Delete
+    Properties:
+      LogGroupName: !Sub aws-waf-logs-${ApplicationName}-${EnvironmentName}-site
+  SiteWebACLLoggingConfiguration:
+    Type: AWS::WAFv2::LoggingConfiguration
+    Condition: IsProduction
+    Properties:
+      ResourceArn: !GetAtt SiteWebACL.Arn
+      LogDestinationConfigs:
+        - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:${SiteWebACLLogGroup}
+      LoggingFilter:
+        DefaultBehavior: DROP
+        Filters:
+          - Behavior: KEEP
+            Requirement: MEETS_ANY
+            Conditions:
+              - ActionCondition:
+                  Action: CAPTCHA
+
   SiteDistribution:
     Type: AWS::CloudFront::Distribution
     Properties:
