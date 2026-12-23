@@ -77,7 +77,7 @@ function isoDate(value: unknown) {
 }
 
 function neighbor(row?: Version): Neighbor | undefined {
-  return row && { version: row.version, date: isoDate(row.published_at) };
+  return row && { version: row.version, date: isoDate(row.updated_at ?? row.published_at) };
 }
 
 async function resourceSummaries() {
@@ -112,7 +112,7 @@ async function changelog(context: AppContext, rows: Version[], path?: string, re
       resourceType={resourceType}
       versions={rows.map((row) => row.version)}
       version={current.version}
-      date={isoDate(current.published_at)}
+      date={isoDate(current.updated_at ?? current.published_at)}
       previous={neighbor(rows[index - 1])}
       next={neighbor(rows[index + 1])}
       changelog={{ blocks }}

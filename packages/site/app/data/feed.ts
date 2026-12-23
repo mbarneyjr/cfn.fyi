@@ -20,7 +20,9 @@ function item(version: Version, changes: ResourceChange[]) {
     .map((change) => render(JSON.parse(change.diff) as Diff))
     .sort((a, b) => a.name.localeCompare(b.name));
   const summary = `${blocks.length} resource ${blocks.length === 1 ? 'type' : 'types'} changed`;
-  const date = new Date((version.published_at ?? version.first_seen_at) as string | Date).toUTCString();
+  const date = new Date(
+    (version.updated_at ?? version.published_at ?? version.first_seen_at) as string | Date,
+  ).toUTCString();
   const content = html`<p>cfn.fyi compares each version of the AWS CloudFormation resource specification with the version before it. <a href="${url}">View the diffs on cfn.fyi</a></p>${
     blocks.length ? null : html`<p>No changes in this version.</p>`
   }${groups.map(([status, title, glyph]) => {

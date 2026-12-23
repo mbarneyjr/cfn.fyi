@@ -42,6 +42,7 @@ describe('changelog', () => {
         ordinal: 2000000,
         status: 'ready',
         published_at: '2026-02-01T00:00:00.000Z',
+        updated_at: '2026-02-03T00:00:00.000Z',
         first_seen_at: seen,
       },
     ]);
@@ -104,7 +105,7 @@ describe('changelog', () => {
     const html = await response.text();
     assert.match(html, /<title>cfn\.fyi · CloudFormation specification changelog<\/title>/);
     assert.match(html, /2\.0\.0/);
-    assert.match(html, /2026-02-01/);
+    assert.match(html, /updated <time datetime="2026-02-03">/);
     assert.match(html, /Modified resource types/);
     assert.match(html, /id="aws-test-thing"/);
     assert.match(html, /<a href="\/resources\/AWS%3A%3ATest%3A%3AThing"[^>]*>history<\/a>/);
@@ -122,6 +123,7 @@ describe('changelog', () => {
     const html = await response.text();
     assert.match(html, /<title>cfn\.fyi · CloudFormation specification version 1\.0\.0<\/title>/);
     assert.match(html, /Version 1\.0\.0<\/h1>/);
+    assert.match(html, /Updated <time datetime="2026-01-01">/);
     assert.match(html, /No changes in this version/);
     assert.match(
       html,
@@ -240,7 +242,7 @@ describe('changelog', () => {
       'https://cfn.fyi/version/0.5.0',
     ]);
     assert.match(xml, /<title>Version 2\.0\.0: 1 resource type changed<\/title>/);
-    assert.match(xml, /<pubDate>Sun, 01 Feb 2026 00:00:00 GMT<\/pubDate>/);
+    assert.match(xml, /<pubDate>Tue, 03 Feb 2026 00:00:00 GMT<\/pubDate>/);
     assert.match(xml, /&lt;h2&gt;Modified resource types \(1\)&lt;\/h2&gt;/);
     assert.match(xml, /href=&quot;https:\/\/cfn\.fyi\/version\/2\.0\.0#aws-test-thing&quot;/);
     assert.match(xml, /No changes in this version\./);

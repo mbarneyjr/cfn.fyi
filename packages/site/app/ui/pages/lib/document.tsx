@@ -18,7 +18,7 @@ export interface DocumentProps {
   description: string;
   path: string;
   noindex?: boolean;
-  page?: { headline: string; description: string; datePublished?: string };
+  page?: { headline: string; description: string; dateModified?: string };
 }
 
 const resetCssHref = await assets.getHref('app/ui/public/reset.css');

@@ -28,7 +28,7 @@ export function ChangelogPage(handle: Handle<ChangelogPageProps>) {
       neighbor ? [versionHref(neighbor.version, resourceType)] : [],
     );
     const latest = home || version === navigation.versions.at(-1);
-    const issued = date ? `, issued ${date}` : '';
+    const updated = date ? `, updated ${date}` : '';
     const compared = previous ? `, compared with version ${previous.version}` : '';
     const title = resourceType
       ? `cfn.fyi · ${resourceType} changes${home ? '' : ` in version ${version}`}`
@@ -36,10 +36,10 @@ export function ChangelogPage(handle: Handle<ChangelogPageProps>) {
         ? 'cfn.fyi · CloudFormation specification changelog'
         : `cfn.fyi · CloudFormation specification version ${version}`;
     const description = resourceType
-      ? `Changes to ${resourceType} in version ${version} of the AWS CloudFormation resource specification${issued}${compared}.`
+      ? `Changes to ${resourceType} in version ${version} of the AWS CloudFormation resource specification${updated}${compared}.`
       : home
         ? 'Each version of the AWS CloudFormation resource specification, compared with the version before it.'
-        : `Resource types added, modified, and removed in version ${version} of the AWS CloudFormation resource specification${issued}${compared}.`;
+        : `Resource types added, modified, and removed in version ${version} of the AWS CloudFormation resource specification${updated}${compared}.`;
     const path = resourceType
       ? routes.resource.href({ type: resourceType, version: latest ? undefined : version })
       : latest
@@ -50,7 +50,7 @@ export function ChangelogPage(handle: Handle<ChangelogPageProps>) {
         title={title}
         description={description}
         path={path}
-        page={{ headline: title, description, datePublished: date }}
+        page={{ headline: title, description, dateModified: date }}
       >
         <script type="speculationrules">{JSON.stringify({ prerender: [{ urls: neighbors }] })}</script>
         <div mix={[layout.stack, space.gap4]}>
@@ -69,14 +69,14 @@ export function ChangelogPage(handle: Handle<ChangelogPageProps>) {
                   <a href={routes.version.href({ version })}>Version {version}</a>
                   {date && (
                     <>
-                      , issued <time datetime={date}>{date}</time>
+                      , updated <time datetime={date}>{date}</time>
                     </>
                   )}
                 </p>
               ) : (
                 date && (
                   <p mix={[color.muted, text.tabular]}>
-                    {home ? `Latest version ${version}, issued ` : 'Issued '}
+                    {home ? `Latest version ${version}, updated ` : 'Updated '}
                     <time datetime={date}>{date}</time>
                   </p>
                 )

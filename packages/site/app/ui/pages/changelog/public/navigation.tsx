@@ -126,7 +126,7 @@ export const ChangelogNavigation = clientEntry(
               ))}
             </select>
             <time datetime={date} mix={[text.small, text.tabular, color.muted, dateSlot]}>
-              {date && `issued ${date}`}
+              {date && `updated ${date}`}
             </time>
           </label>
           {next ? (
