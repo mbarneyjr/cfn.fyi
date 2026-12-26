@@ -250,25 +250,47 @@ Resources:
       CaptchaConfig:
         ImmunityTimeProperty:
           ImmunityTime: 3600
+      ChallengeConfig:
+        ImmunityTimeProperty:
+          ImmunityTime: 3600
       VisibilityConfig:
         CloudWatchMetricsEnabled: true
         MetricName: !Sub ${ApplicationName}-${EnvironmentName}-site
         SampledRequestsEnabled: true
       Rules:
-        - Name: vultr-email-subscription
+        - Name: anonymous-ip-list
           Priority: 0
+          OverrideAction:
+            None: {}
+          VisibilityConfig:
+            CloudWatchMetricsEnabled: true
+            MetricName: anonymous-ip-list
+            SampledRequestsEnabled: true
+          Statement:
+            ManagedRuleGroupStatement:
+              VendorName: AWS
+              Name: AWSManagedRulesAnonymousIpList
+              RuleActionOverrides:
+                - Name: AnonymousIPList
+                  ActionToUse:
+                    Count: {}
+                - Name: HostingProviderIPList
+                  ActionToUse:
+                    Count: {}
+        - Name: hosting-provider-email-subscription
+          Priority: 1
           Action:
             Captcha: {}
           VisibilityConfig:
             CloudWatchMetricsEnabled: true
-            MetricName: vultr-email-subscription
+            MetricName: hosting-provider-email-subscription
             SampledRequestsEnabled: true
           Statement:
             AndStatement:
               Statements:
-                - AsnMatchStatement:
-                    AsnList:
-                      - 20473
+                - LabelMatchStatement:
+                    Scope: LABEL
+                    Key: awswaf:managed:aws:anonymous-ip-list:HostingProviderIPList
                 - OrStatement:
                     Statements:
                       - ByteMatchStatement:
@@ -287,6 +309,33 @@ Resources:
                           TextTransformations:
                             - Priority: 0
                               Type: NONE
+        - Name: email-subscription-challenge
+          Priority: 2
+          Action:
+            Challenge: {}
+          VisibilityConfig:
+            CloudWatchMetricsEnabled: true
+            MetricName: email-subscription-challenge
+            SampledRequestsEnabled: true
+          Statement:
+            OrStatement:
+              Statements:
+                - ByteMatchStatement:
+                    FieldToMatch:
+                      UriPath: {}
+                    PositionalConstraint: EXACTLY
+                    SearchString: /notify
+                    TextTransformations:
+                      - Priority: 0
+                        Type: NONE
+                - ByteMatchStatement:
+                    FieldToMatch:
+                      UriPath: {}
+                    PositionalConstraint: EXACTLY
+                    SearchString: /email/subscribe
+                    TextTransformations:
+                      - Priority: 0
+                        Type: NONE
 
   SiteWebACLLogGroup:
     Type: AWS::Logs::LogGroup
@@ -310,6 +359,8 @@ Resources:
             Conditions:
               - ActionCondition:
                   Action: CAPTCHA
+              - ActionCondition:
+                  Action: CHALLENGE
 
   SiteDistribution:
     Type: AWS::CloudFront::Distribution
